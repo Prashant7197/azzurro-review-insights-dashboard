@@ -1,0 +1,4 @@
+external_id,property,review_date,score,title,liked_text,disliked_text,reviewer_name,reviewer_country,traveler_type,room_type,language
+EXAMPLE-0001,olympic-paddington,2026-11-20,9,Format example only,Friendly staff and a great breakfast.,Nothing.,Example guest,Australia,Couple,Standard Queen Room,en
+EXAMPLE-0002,Potts Point,2026-11-21T22:15:00+11:00,5,Format example only,Good location.,Very noisy at night and the air con was loud.,Example guest,Japan,Solo traveller,Twin Room,en
+EXAMPLE-0003,venus-surry-hills,2026-11-22,7,Format example only,Close to cafes.,Wifi kept dropping out.,Example guest,United Kingdom,Business traveller,Studio,en

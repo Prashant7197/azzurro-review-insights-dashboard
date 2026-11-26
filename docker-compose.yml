@@ -1,0 +1,53 @@
+# One command runs the whole application:
+#   docker compose up --build        ->  dashboard on http://localhost:8080, API on http://localhost:8000/docs
+# Everything works without a .env file; copy .env.example to .env to change ports or credentials.
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: azzurro-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-azzurro}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-azzurro}
+      POSTGRES_DB: ${POSTGRES_DB:-azzurro_reviews}
+      TZ: UTC
+    ports:
+      - "${POSTGRES_PORT:-5434}:5432"
+    volumes:
+      - azzurro_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-azzurro} -d ${POSTGRES_DB:-azzurro_reviews}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: azzurro-backend
+    # Optional settings (BOOKING_*, ANALYSIS_RULES_PATH, ...) come from .env when it exists.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Inside Docker the database is reached by its service name, not localhost.
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-azzurro}:${POSTGRES_PASSWORD:-azzurro}@db:5432/${POSTGRES_DB:-azzurro_reviews}
+      CORS_ORIGINS: http://localhost:${FRONTEND_PORT:-8080}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: azzurro-frontend
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  azzurro_pgdata:
